@@ -33,7 +33,7 @@ $$k_m = k_0 + \left(m - \frac{M}{2}\right)\Delta k, \qquad m = 0, 1, \dots, M-1$
 
 with $\lambda_0 = 1060\text{ nm}$, $\Delta\lambda_{\text{FWHM}} = 100\text{ nm}$, $M = 512$ comb lines spanning $3\,\Delta k_{\text{FWHM}}$, and tissue refractive index $n = 1.38$. The complex interferometric signal is formulated as:
 
-$$s(k_m) = S(k_m)\sum_j r_j \exp\!\left[i\,2n\,k_m\,z_j(t_m)\right]$$
+$$s(k_m) = S(k_m)\sum_j r_j \exp\left[i\,2n\,k_m\,z_j(t_m)\right]$$
 
 where $S(k_m)$ is the Gaussian spectral envelope, $r_j$ is the complex reflectivity of scatterer $j$, and $z_j(t_m)$ is its axial position during spectral sample $m$. Under Fourier reconstruction, the circular-ranging depth interval is:
 
@@ -70,7 +70,7 @@ The dispersion broadening test validates the exact power-spectrum Gaussian broad
 
 $$B = \sqrt{1 + \left(\frac{\mathrm{GDD}\,\Delta\omega_{\mathrm{FWHM}}^2}{8\ln 2}\right)^2}$$
 
-![PCML Filter Verification](figures/fig1_pcml_filter_verification.png)
+![PCML Filter Verification](fig1_pcml_filter_verification.png)
 
 ---
 
@@ -81,23 +81,23 @@ Using only corrupted raw $(I, Q)$ interferograms without external calibration ta
 2. **Joint Shannon-Entropy Optimization:** Coarse-to-fine Nelder–Mead minimization of normalized B-scan intensity Shannon entropy jointly refines $(\hat{\epsilon}, \hat{\phi}_{\text{IQ}}, \widehat{\text{GDD}})$.
 3. **Curvature-Preserving Motion Compensation:** Sub-pixel adjacent A-scan log-intensity cross-correlation combined with Savitzky–Golay trend separation isolates high-frequency apparent axial displacement from smooth anatomical curvature and applies exact $k$-space phase correction.
 
-Because reducing image entropy alone does not guarantee physically accurate parameters, **parameter-recovery accuracy** was evaluated independently of visual image quality across **3 synthetic phantom geometries × 5 randomized hardware/motion draws ($N = 15$ trials)** (`results/results_parameter_recovery.csv`):
+Because reducing image entropy alone does not guarantee physically accurate parameters, **parameter-recovery accuracy** was evaluated independently of visual image quality across **3 synthetic phantom geometries × 5 randomized hardware/motion draws ($N = 15$ trials)** ([`results_parameter_recovery.csv`](results_parameter_recovery.csv)):
 
 * **I/Q Gain Imbalance ($\epsilon$) MAE:** `0.0025` (across $\epsilon \in [-0.22, +0.22]$)
 * **I/Q Quadrature Phase Error ($\phi_{\text{IQ}}$) MAE:** `0.32°` (across $\phi_{\text{IQ}} \in [-20^\circ, +20^\circ]$)
 * **Chromatic Dispersion ($\text{GDD}$) MAE:** `7.3 fs²` (across $\text{GDD} \in [-2800, +2800]\text{ fs}^2$)
 * **Apparent Axial Motion Trajectory RMSE:** `1.88 ± 0.64 µm` (compared directly against the total synthetic apparent axial displacement combining bulk tremor and within-sweep Doppler shift).
 
-![Blind Parameter Recovery](figures/fig2_parameter_recovery.png)
+![Blind Parameter Recovery](fig2_parameter_recovery.png)
 
 ---
 
 ## 5. 2D Reconstruction, Monte Carlo Ablation & Stress Tests
 
-![2D CR-OCT Recovery](figures/fig3_2d_croct_recovery.png)
+![2D CR-OCT Recovery](fig3_2d_croct_recovery.png)
 
 ### 5.1 Monte Carlo Ablation Study ($N = 10$ Realizations, Mean ± SD)
-Evaluation metrics are strictly separated—distinguishing **Tissue-to-Air RMS Contrast** from point-reflector **CCSR**, and separating **Truly Blind Surface Localization** (no ground-truth guidance) from **Ground-Truth-Guided Local Peak Error** ($\pm 30\ \mu\text{m}$ window) (`results/results_ablation_mc.csv`, tested at $\epsilon = 0.18$, $\phi_{\text{IQ}} = 16^\circ$, $\text{GDD} = 2400\text{ fs}^2$, $9.5\ \mu\text{m}$ tremor, $\text{SNR} = 34\text{ dB}$):
+Evaluation metrics are strictly separated—distinguishing **Tissue-to-Air RMS Contrast** from point-reflector **CCSR**, and separating **Truly Blind Surface Localization** (no ground-truth guidance) from **Ground-Truth-Guided Local Peak Error** ($\pm 30\ \mu\text{m}$ window) ([`results_ablation_mc.csv`](results_ablation_mc.csv), tested at $\epsilon = 0.18$, $\phi_{\text{IQ}} = 16^\circ$, $\text{GDD} = 2400\text{ fs}^2$, $9.5\ \mu\text{m}$ tremor, $\text{SNR} = 34\text{ dB}$):
 
 | Pipeline Stage | Tissue/Air RMS Contrast (dB) | Truly Blind Surface RMSE (µm) | Guided Surface RMSE (µm) | Guided BM RMSE (µm) | Motion Trajectory RMSE (µm) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -106,14 +106,14 @@ Evaluation metrics are strictly separated—distinguishing **Tissue-to-Air RMS C
 | **+ Joint I/Q & GDD Opt.** | $28.97 \pm 0.12$ | $8.52 \pm 0.19$ | $8.60 \pm 0.15$ | $13.30 \pm 0.88$ | $8.58 \pm 0.14$ |
 | **Full Blind Recovery (+ Motion)** | **$28.86 \pm 0.11$** | **$3.29 \pm 0.16$** | **$3.46 \pm 0.28$** | **$11.95 \pm 0.77$** | **$3.32 \pm 0.16$** |
 
-Uncompensated stochastic comb phase jitter ($\sigma_\phi \in [0, 0.50]\text{ rad}$, `results/results_phase_jitter_robustness.csv`) progressively reduces Tissue-to-Air RMS contrast from $\sim 36\text{ dB}$ downward, whereas blind surface localization remains stable across moderate jitter regimes.
+Uncompensated stochastic comb phase jitter ($\sigma_\phi \in [0, 0.50]\text{ rad}$, [`results_phase_jitter_robustness.csv`](results_phase_jitter_robustness.csv)) progressively reduces Tissue-to-Air RMS contrast from $\sim 36\text{ dB}$ downward, whereas blind surface localization remains stable across moderate jitter regimes.
 
-![Ablation and Jitter Stress Test](figures/fig4_ablation_and_jitter.png)
+![Ablation and Jitter Stress Test](fig4_ablation_and_jitter.png)
 
 ### 5.2 Repeated Monte Carlo 2D Operating Tolerance Map (245 Runs, 95% CI)
-Sweeping axial motion tremor ($0\text{–}18\ \mu\text{m}$) against I/Q phase error ($0^\circ\text{–}24^\circ$) across a $7 \times 7$ grid with $N = 5$ independent realizations per point (`results/results_tolerance_map_ci.csv`) confirms that joint entropy calibration renders reconstruction largely invariant to static I/Q phase imbalance and maintains sub-resolution ($< 3.59\ \mu\text{m}$) surface localization up to $\sim 8\ \mu\text{m}$ axial motion tremor with tight Student-$t$ 95% confidence bounds.
+Sweeping axial motion tremor ($0\text{–}18\ \mu\text{m}$) against I/Q phase error ($0^\circ\text{–}24^\circ$) across a $7 \times 7$ grid with $N = 5$ independent realizations per point ([`results_tolerance_map_ci.csv`](results_tolerance_map_ci.csv)) confirms that joint entropy calibration renders reconstruction largely invariant to static I/Q phase imbalance and maintains sub-resolution ($< 3.59\ \mu\text{m}$) surface localization up to $\sim 8\ \mu\text{m}$ axial motion tremor with tight Student-*t* 95% confidence bounds.
 
-![2D Operating Tolerance Map](figures/fig5_tolerance_map_ci.png)
+![2D Operating Tolerance Map](fig5_tolerance_map_ci.png)
 
 ---
 
@@ -136,7 +136,7 @@ pip install -r requirements.txt
 jupyter notebook croct_1060nm_digital_twin.ipynb
 ```
 
-Running the executed notebook top-to-bottom regenerates all 5 analytical verification checks, figures (`figures/`), and raw numerical tables (`results/`).
+Running the executed notebook top-to-bottom regenerates all 5 analytical verification checks, figures, and raw CSV result tables.
 
 ---
 
