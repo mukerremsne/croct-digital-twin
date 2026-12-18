@@ -56,7 +56,7 @@ The 2D synthetic phantom models a smooth stratified epithelium with an intact ba
 
 ## 3. Unified Analytical Verification & 2020 PCML Benchmark (5/5 Passed)
 
-All analytical benchmarks are consolidated into a single `run_physics_verification()` suite in `croct_1060nm_digital_twin.ipynb`:
+All analytical benchmarks are consolidated into a single `run_physics_verification()` suite in [`croct_1060nm_digital_twin.ipynb`](croct_1060nm_digital_twin.ipynb):
 
 | # | Verification Benchmark | Simulated | Analytical / Reference | Status |
 | :---: | :--- | :---: | :---: | :---: |
