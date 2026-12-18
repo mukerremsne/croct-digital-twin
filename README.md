@@ -2,7 +2,7 @@
 
 **A PCML-Inspired Computational Framework for Studying Signal Reconstruction, Phase Errors, and Tissue-Interface Visibility at 1060 nm**
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mukerremsne/croct-digital-twin/blob/main/croct_1060nm_digital_twin.ipynb)
+[![Open In Colab](https://colab.research.google.com/github/mukerremsne/croct-digital-twin/blob/main/croct_1060nm_digital_twin.ipynb)](https://colab.research.google.com/github/mukerremsne/croct-digital-twin/blob/main/croct_1060nm_digital_twin.ipynb)
 
 ---
 
@@ -10,15 +10,16 @@
 
 Optical coherence tomography (OCT) reconstructs cross-sectional depth profiles of biological tissue via low-coherence interferometry. Circular-ranging OCT (CR-OCT) employs discrete frequency-comb sources to compress long optical ranging depths into baseband acquisition bandwidths. Under realistic measurement conditions, however, non-ideal I/Q demodulation, chromatic dispersion, stochastic comb-line phase noise, and axial sample motion can introduce complex-conjugate artefacts, broaden the axial point-spread function (PSF), and obscure weak tissue interfaces.
 
-This repository presents a physics-informed computational framework motivated by three converging directions in OCT research:
-* **Electro-optic phase-code mode-locking (PCML):** Generating stepped frequency-comb sources via dual phase modulators and intracavity dispersion matching (Kim & Vakoc, 2020).
+This repository presents a physics-informed computational research prototype motivated by three converging directions in OCT research:
+* **Electro-optic phase-code mode-locking (PCML):** Generating stepped frequency-comb sources via dual electro-optic phase modulators and intracavity dispersion matching (Kim & Vakoc, 2020).
 * **1060-nm PCML source development:** Extending PCML architectures to 1060 nm for biomedical imaging (Harper et al., 2025).
 * **Resolution–SNR coupling in scattering tissue:** Quantifying fundamental signal-quality trade-offs in diffuse-scattering biological samples (Harper & Vakoc, 2022).
 
 **Central Research Question:** *How do I/Q receiver imperfections, quadratic spectral dispersion, comb-line phase perturbations, and axial sample motion degrade CR-OCT reconstruction—and under what physical bounds can reference-free inverse optimization recover both system parameters and weak tissue-interface visibility?*
 
 > **Model Scope & Transparency**
-> * **2020 PCML Benchmark vs. 1060-nm Signal Model:** The repository combines a standalone **dual electro-optic phase-modulator (PM1/PM2) phase-code filter benchmark** parameterized at the published 80 GHz FSR (130-line mode, 255-chip maximal-length sequence) with a **PCML-inspired 2D 1060-nm CR-OCT imaging simulator** ($M = 512$ lines, $\Delta\lambda_{\text{FWHM}} = 100\text{ nm}$, derived $\text{FSR} \approx 156.3\text{ GHz}$). The 1060-nm centre wavelength is motivated by Harper et al. (2025); spectral bandwidth, comb spacing, noise levels, and tissue parameters are explicitly defined simulation assumptions rather than measured outputs of a proprietary laser.
+> * **Exploratory M-Sequence Filter vs. Kim & Vakoc (2020) Prototype:** The dual electro-optic phase-modulator (PM1/PM2) filter included here explores an alternative **255-chip binary maximal-length sequence (*m*-sequence)** phase code alongside an **80 GHz circular-range consistency check**. It is **not** a direct reproduction of the Kim & Vakoc (2020) experimental prototype, which uses a chirped sinusoidal waveform on PM1, inverted/delayed waveform segments on PM2 (~54 ps adjacent comb-line delay at 80 GHz FSR; 130 lines at 176/881 kHz and 31 lines at 3.52 MHz), and reports experimental filter extinction >3.5 dB and laser spectral extinction >25 dB.
+> * **1060-nm CR-OCT Imaging Model:** The 2D imaging simulator ($M = 512$ comb lines, $\Delta\lambda_{\text{FWHM}} = 100\text{ nm}$, derived $\text{FSR} \approx 156.3\text{ GHz}$) is motivated by the 1060-nm centre wavelength of Harper et al. (2025); spectral bandwidth, comb spacing, noise levels, and tissue parameters are explicitly defined simulation assumptions rather than measured outputs of a proprietary laser.
 > * **Synthetic Tissue Test Object:** All layered and disrupted-margin tissue structures are mathematically generated test objects for controlled benchmarking—not histologically validated mucosal tissue or clinical OCT data.
 > * **Uncompensated Perturbations:** Stochastic per-line comb phase jitter is included strictly as a robustness stress test and is **not** estimated or compensated by the blind recovery pipeline.
 
@@ -54,23 +55,25 @@ The 2D synthetic phantom models a smooth stratified epithelium with an intact ba
 
 ---
 
-## 3. Unified Analytical Verification & 2020 PCML Benchmark (5/5 Passed)
+## 3. Unified Analytical Verification & Exploratory Dual-PM Filter Model (5/5 Checks)
 
-All analytical benchmarks are consolidated into a single `run_physics_verification()` suite in [`croct_1060nm_digital_twin.ipynb`](croct_1060nm_digital_twin.ipynb):
+All numerical consistency checks are consolidated into a single `run_physics_verification()` suite in [`croct_1060nm_digital_twin.ipynb`](croct_1060nm_digital_twin.ipynb):
 
-| # | Verification Benchmark | Simulated | Analytical / Reference | Status |
+| # | Verification / Consistency Check | Simulated | Analytical / Theoretical Value | Status |
 | :---: | :--- | :---: | :---: | :---: |
 | 1 | **Axial PSF FWHM** ($1060\text{ nm}, 100\text{ nm}, n=1.38$) | `3.60 µm` | `3.59 µm` | **PASS** |
 | 2 | **Point-Reflector CCSR** ($\epsilon = 0.15, \phi_{\text{IQ}} = 12^\circ$) | `17.98 dB` | `17.98 dB` | **PASS** |
 | 3 | **GDD Pulse Broadening** ($\text{GDD} = 2500\text{ fs}^2$, power-spectrum $8\ln 2$ law) | `45.67 µm` | `45.67 µm` | **PASS** |
 | 4 | **Oracle Algebraic Invertibility** *(known params, zero noise — not blind)* | I/Q: `4.75e-17` <br> Joint: `1.04e-16` | `< 1e-12` | **PASS** |
-| 5 | **2020 PCML Dual-PM Filter** (80 GHz FSR, 130 lines, 255-chip $m$-seq) | Ideal SMSR: `48.13 dB` <br> ~10% EO RT: `32.9 dB` <br> $z_{\text{circ}}(\text{air})$: `1.874 mm` | $20\log_{10}(255) = 48.13\text{ dB}$ <br> $c/(2\cdot 80\text{ GHz}) = 1.874\text{ mm}$ | **PASS** |
+| 5 | **Exploratory M-Sequence Dual-PM Filter & 80 GHz Circular-Range Consistency Check** *(255-chip m-seq, 130 lines)* | Ideal *m*-seq sidelobe supp.: `48.13 dB` <br> ~10% EO rise time: `32.9 dB` <br> $z_{\text{circ}}(\text{air})$: `1.874 mm` | $20\log_{10}(255) = 48.13\text{ dB}$ *(m-seq theory)* <br> $c/(2\cdot 80\text{ GHz}) = 1.874\text{ mm}$ | **PASS** |
 
-The dispersion broadening test validates the exact power-spectrum Gaussian broadening factor:
+The dispersion broadening check validates the exact power-spectrum Gaussian broadening factor:
 
 $$B = \sqrt{1 + \left(\frac{\mathrm{GDD}\,\Delta\omega_{\mathrm{FWHM}}^2}{8\ln 2}\right)^2}$$
 
-![PCML Filter Verification](fig1_pcml_filter_verification.png)
+*Note on Check 5:* The `48.13 dB` figure is the ideal theoretical single-pass sidelobe suppression of a 255-chip binary *m*-sequence ($20\log_{10}(255)$)—not the experimental extinction reported for Kim & Vakoc's (2020) chirped-sinusoid prototype.
+
+![Exploratory M-Sequence Dual-PM Filter Verification](fig1_pcml_filter_verification.png)
 
 ---
 
@@ -111,19 +114,17 @@ Uncompensated stochastic comb phase jitter ($\sigma_\phi \in [0, 0.50]\text{ rad
 ![Ablation and Jitter Stress Test](fig4_ablation_and_jitter.png)
 
 ### 5.2 Repeated Monte Carlo 2D Operating Tolerance Map (245 Runs, 95% CI)
-Sweeping axial motion tremor ($0\text{–}18\ \mu\text{m}$) against I/Q phase error ($0^\circ\text{–}24^\circ$) across a $7 \times 7$ grid with $N = 5$ independent realizations per point ([`results_tolerance_map_ci.csv`](results_tolerance_map_ci.csv)) confirms that joint entropy calibration renders reconstruction largely invariant to static I/Q phase imbalance and maintains sub-resolution ($< 3.59\ \mu\text{m}$) surface localization up to $\sim 8\ \mu\text{m}$ axial motion tremor with tight Student-*t* 95% confidence bounds.
+Sweeping axial motion tremor ($0\text{–}18\ \mu\text{m}$) against I/Q phase error ($0^\circ\text{–}24^\circ$) across a $7 \times 7$ grid with $N = 5$ independent realizations per point ([`results_tolerance_map_ci.csv`](results_tolerance_map_ci.csv)) confirms that joint entropy calibration renders reconstruction largely invariant to static I/Q phase imbalance and achieves **surface-localization RMSE below the nominal axial PSF FWHM ($3.59\ \mu\text{m}$) in the synthetic phantom** up to $\sim 8\ \mu\text{m}$ axial motion tremor with tight Student-*t* 95% confidence bounds.
 
 ![2D Operating Tolerance Map](fig5_tolerance_map_ci.png)
 
 ---
 
-## 6. Limitations & Future Development
+## 6. Limitations & Planned Next Stage
 
-* **Source Coupling:** The dual-modulator PCML filter is currently verified as a standalone 80 GHz benchmark rather than coupled dynamically into a full multi-pass laser-cavity time-domain solver with acquisition-time comb-line sequencing.
+* **Phase-Code Architecture Comparison (Next Milestone):** The next development stage will implement the original Kim & Vakoc (2020) **chirped-sinusoid** dual-modulator PCML waveform (~54 ps comb-line delay) directly alongside the exploratory binary *m*-sequence model to compare extinction, timing-mismatch tolerance, and comb-line sequencing before coupling the source output into the 1060-nm CR-OCT imaging pipeline.
 * **Tissue Physics:** The forward model uses a single-scattering first-order Born approximation and synthetic optical parameters; multiple scattering, polarization-mode dispersion, and measured biological tissue data are not yet included.
 * **Motion Breakdown & Phase Jitter:** Beyond $\sim 8\text{–}9\ \mu\text{m}$ axial tremor, inter-A-scan speckle decorrelation degrades cross-correlation tracking, and stochastic per-line phase jitter remains uncompensated.
-
-Planned extensions include full multi-pass cavity PCML modelling, testing on open-access experimental OCT interferograms/B-scans, and joint source-phase/receiver error separation.
 
 ---
 
@@ -136,7 +137,7 @@ pip install -r requirements.txt
 jupyter notebook croct_1060nm_digital_twin.ipynb
 ```
 
-Running the executed notebook top-to-bottom regenerates all 5 analytical verification checks, figures, and raw CSV result tables.
+*Repository layout note:* Pre-generated reference figures (`fig1`–`fig5`) and CSV tables (`results_*.csv`) are stored at the repository root for direct GitHub preview; re-running the notebook exports freshly regenerated copies into local `figures/` and `results/` subdirectories.
 
 ---
 
@@ -148,4 +149,4 @@ Running the executed notebook top-to-bottom regenerates all 5 analytical verific
 4. Siddiqui, M., Nam, A. S., Tozburun, S., Lippok, N., Wieser, W., & Vakoc, B. J. (2018). High-speed optical coherence tomography by circular interferometric ranging. *Nature Photonics*, 12(2), 111–116. https://doi.org/10.1038/s41566-017-0088-x
 5. Wojtkowski, M., Srinivasan, V., Ko, T., Fujimoto, J., Kowalczyk, A., & Duker, J. (2004). Ultrahigh-resolution, high-speed, Fourier domain optical coherence tomography and methods for dispersion compensation. *Optics Express*, 12(11), 2404–2422. https://doi.org/10.1364/OPEX.12.002404
 
-*Full citation notes are also listed in [`REFERENCES.md`](REFERENCES.md). This project is an independent computational research study and does not constitute a clinical diagnostic tool or a reproduction of proprietary experimental hardware.*
+*Full citation notes are also listed in [`REFERENCES.md`](REFERENCES.md). This repository documents an independent computational research prototype and does not constitute a clinical diagnostic tool or a reproduction of proprietary experimental hardware.*
