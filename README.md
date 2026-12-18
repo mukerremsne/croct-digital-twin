@@ -1,8 +1,8 @@
 # Physics-Informed Modelling of Noise- and Motion-Robust Circular-Ranging OCT
 
-**A PCML-Inspired Computational Framework for Studying Signal Reconstruction, Phase Errors, and Tissue-Interface Visibility at 1060 nm**
+**A PCML-Inspired Computational Framework for Studying Phase-Code Waveforms, Signal Reconstruction, and Tissue-Interface Visibility at 1060 nm**
 
-[![Open In Colab](https://colab.research.google.com/github/mukerremsne/croct-digital-twin/blob/main/croct_1060nm_digital_twin.ipynb)](https://colab.research.google.com/github/mukerremsne/croct-digital-twin/blob/main/croct_1060nm_digital_twin.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mukerremsne/croct-digital-twin/blob/main/croct_1060nm_digital_twin.ipynb)
 
 ---
 
@@ -15,10 +15,12 @@ This repository presents a physics-informed computational research prototype mot
 * **1060-nm PCML source development:** Extending PCML architectures to 1060 nm for biomedical imaging (Harper et al., 2025).
 * **Resolution–SNR coupling in scattering tissue:** Quantifying fundamental signal-quality trade-offs in diffuse-scattering biological samples (Harper & Vakoc, 2022).
 
-**Central Research Question:** *How do I/Q receiver imperfections, quadratic spectral dispersion, comb-line phase perturbations, and axial sample motion degrade CR-OCT reconstruction—and under what physical bounds can reference-free inverse optimization recover both system parameters and weak tissue-interface visibility?*
+**Central Research Questions:**
+1. *On the published 80 GHz / 54 ps dual-modulator PCML architecture, how does a Kim & Vakoc (2020)-inspired chirped-sinusoid waveform trade off against an exploratory 255-chip binary maximal-length sequence (m-sequence) under finite electro-optic RF bandwidth and modulator timing mismatch?*
+2. *In a 1060-nm CR-OCT imaging model, how do I/Q receiver imperfections, quadratic dispersion, comb phase jitter, and axial motion degrade reconstruction—and under what physical bounds can reference-free inverse optimization recover both system parameters and weak tissue-interface visibility?*
 
 > **Model Scope & Transparency**
-> * **Exploratory M-Sequence Filter vs. Kim & Vakoc (2020) Prototype:** The dual electro-optic phase-modulator (PM1/PM2) filter included here explores an alternative **255-chip binary maximal-length sequence (*m*-sequence)** phase code alongside an **80 GHz circular-range consistency check**. It is **not** a direct reproduction of the Kim & Vakoc (2020) experimental prototype, which uses a chirped sinusoidal waveform on PM1, inverted/delayed waveform segments on PM2 (~54 ps adjacent comb-line delay at 80 GHz FSR; 130 lines at 176/881 kHz and 31 lines at 3.52 MHz), and reports experimental filter extinction >3.5 dB and laser spectral extinction >25 dB.
+> * **Dual-PM PCML Waveform Study (80 GHz, 54 ps/line, 130 lines):** Evaluates coherent single-pass phase-only transmission for both a smooth chirped-sinusoid drive ($1.0\text{–}12.07\text{ GHz}$, $A = 2.4048\text{ rad}$) and an exploratory 255-chip binary $\{0,\pi\}$ *m*-sequence under 4–40 GHz RF low-pass filtering. Because this idealized phase-only transfer model omits cavity third-order dispersion, polarization drift, and RF amplifier distortion, its single-pass extinction serves as an upper bound relative to the `>3.5 dB` experimental filter extinction reported by Kim & Vakoc (2020).
 > * **1060-nm CR-OCT Imaging Model:** The 2D imaging simulator ($M = 512$ comb lines, $\Delta\lambda_{\text{FWHM}} = 100\text{ nm}$, derived $\text{FSR} \approx 156.3\text{ GHz}$) is motivated by the 1060-nm centre wavelength of Harper et al. (2025); spectral bandwidth, comb spacing, noise levels, and tissue parameters are explicitly defined simulation assumptions rather than measured outputs of a proprietary laser.
 > * **Synthetic Tissue Test Object:** All layered and disrupted-margin tissue structures are mathematically generated test objects for controlled benchmarking—not histologically validated mucosal tissue or clinical OCT data.
 > * **Uncompensated Perturbations:** Stochastic per-line comb phase jitter is included strictly as a robustness stress test and is **not** estimated or compensated by the blind recovery pipeline.
@@ -36,7 +38,7 @@ with $\lambda_0 = 1060\text{ nm}$, $\Delta\lambda_{\text{FWHM}} = 100\text{ nm}$
 
 $$s(k_m) = S(k_m)\sum_j r_j \exp\left[i\,2n\,k_m\,z_j(t_m)\right]$$
 
-where $S(k_m)$ is the Gaussian spectral envelope, $r_j$ is the complex reflectivity of scatterer $j$, and $z_j(t_m)$ is its axial position during spectral sample $m$. Under Fourier reconstruction, the circular-ranging depth interval is:
+Under Fourier reconstruction, the circular-ranging depth interval is:
 
 $$z_{\text{circ}} = \frac{\pi}{n\,\Delta k} = \frac{c}{2n\,\text{FSR}} \approx 0.695\text{ mm}$$
 
@@ -55,25 +57,34 @@ The 2D synthetic phantom models a smooth stratified epithelium with an intact ba
 
 ---
 
-## 3. Unified Analytical Verification & Exploratory Dual-PM Filter Model (5/5 Checks)
+## 3. Unified Analytical Verification (6/6 Passed) & PCML Waveform Comparison
 
-All numerical consistency checks are consolidated into a single `run_physics_verification()` suite in [`croct_1060nm_digital_twin.ipynb`](croct_1060nm_digital_twin.ipynb):
+All six closed-form verification checks are consolidated into a single `run_physics_verification()` suite in [`croct_1060nm_digital_twin.ipynb`](croct_1060nm_digital_twin.ipynb) ([`results_verification_summary.csv`](results_verification_summary.csv)):
 
-| # | Verification / Consistency Check | Simulated | Analytical / Theoretical Value | Status |
+| # | Analytical Verification Check | Simulated | Analytical / Theoretical Value | Status |
 | :---: | :--- | :---: | :---: | :---: |
 | 1 | **Axial PSF FWHM** ($1060\text{ nm}, 100\text{ nm}, n=1.38$) | `3.60 µm` | `3.59 µm` | **PASS** |
 | 2 | **Point-Reflector CCSR** ($\epsilon = 0.15, \phi_{\text{IQ}} = 12^\circ$) | `17.98 dB` | `17.98 dB` | **PASS** |
-| 3 | **GDD Pulse Broadening** ($\text{GDD} = 2500\text{ fs}^2$, power-spectrum $8\ln 2$ law) | `45.67 µm` | `45.67 µm` | **PASS** |
+| 3 | **Multi-Point GDD Broadening** (`500 / 1500 / 2500 fs²`, $8\ln 2$ law) | `9.79 / 27.55 / 45.67 µm` | `9.79 / 27.55 / 45.67 µm` (`0.02%` max err) | **PASS** |
 | 4 | **Oracle Algebraic Invertibility** *(known params, zero noise — not blind)* | I/Q: `4.75e-17` <br> Joint: `1.04e-16` | `< 1e-12` | **PASS** |
-| 5 | **Exploratory M-Sequence Dual-PM Filter & 80 GHz Circular-Range Consistency Check** *(255-chip m-seq, 130 lines)* | Ideal *m*-seq sidelobe supp.: `48.13 dB` <br> ~10% EO rise time: `32.9 dB` <br> $z_{\text{circ}}(\text{air})$: `1.874 mm` | $20\log_{10}(255) = 48.13\text{ dB}$ *(m-seq theory)* <br> $c/(2\cdot 80\text{ GHz}) = 1.874\text{ mm}$ | **PASS** |
+| 5 | **CR-OCT Circular Wrap-Around & 80 GHz FSR Depth** | Wrap err: `5.51e-13` <br> $z_{\text{circ}}(\text{air})$: `1.874 mm` | `< 1e-12` <br> $c/(2\cdot 80\text{ GHz}) = 1.874\text{ mm}$ | **PASS** |
+| 6 | **Dual-PM Integrator Proof** *(Jacobi–Anger Bessel $J_0$ + ideal $m$-seq)* | Bessel $\Vert{}H\Vert{}$ err: `0.00e+00` <br> Ideal *m*-seq: `48.13 dB` | Exact $J_0(2A\sin(\pi f\Delta\tau))$ <br> $20\log_{10}(255) = 48.13\text{ dB}$ | **PASS** |
 
-The dispersion broadening check validates the exact power-spectrum Gaussian broadening factor:
+The multi-point dispersion test validates the exact power-spectrum Gaussian broadening law:
 
 $$B = \sqrt{1 + \left(\frac{\mathrm{GDD}\,\Delta\omega_{\mathrm{FWHM}}^2}{8\ln 2}\right)^2}$$
 
-*Note on Check 5:* The `48.13 dB` figure is the ideal theoretical single-pass sidelobe suppression of a 255-chip binary *m*-sequence ($20\log_{10}(255)$)—not the experimental extinction reported for Kim & Vakoc's (2020) chirped-sinusoid prototype.
+### 3.1 PCML Waveform Trade-Off: Chirped Sinusoid vs. Exploratory Binary M-Sequence
+Evaluated on the Kim & Vakoc (2020) comb grid (`80 GHz FSR`, `54 ps` adjacent comb-line delay, `130 lines`, $T_{\text{code}} = 13.77\text{ ns}$, [`results_pcml_waveform_comparison.csv`](results_pcml_waveform_comparison.csv)):
 
-![Exploratory M-Sequence Dual-PM Filter Verification](fig1_pcml_filter_verification.png)
+| Phase-Code Waveform | Ideal Single-Pass SMSR | Single-Pass SMSR @ 12 GHz RF BW | Primary Physical Bottleneck |
+| :--- | :---: | :---: | :--- |
+| **Chirped Sinusoid** ($1.0\text{–}12.07\text{ GHz}$, $A=2.4048\text{ rad}$) | `16.04 dB` | `14.72 dB` | Higher sensitivity to PM1–PM2 timing mismatch $\Delta t$ |
+| **Exploratory 255-Chip Binary M-Sequence** (`18.5 GHz` chip rate) | `48.13 dB` | `18.53 dB` | ~30 dB extinction collapse under finite EO RF bandwidth |
+
+While the binary *m*-sequence achieves superior theoretical sidelobe suppression in the infinite-bandwidth limit, realistic 12 GHz electro-optic drive bandwidth collapses its single-pass extinction by nearly 30 dB; conversely, the analog chirped sinusoid retains nearly its full single-pass extinction at 12 GHz while exhibiting steeper transmission roll-off under PM1–PM2 timing offsets.
+
+![PCML Waveform Comparison](fig1_pcml_filter_verification.png)
 
 ---
 
@@ -122,7 +133,7 @@ Sweeping axial motion tremor ($0\text{–}18\ \mu\text{m}$) against I/Q phase er
 
 ## 6. Limitations & Planned Next Stage
 
-* **Phase-Code Architecture Comparison (Next Milestone):** The next development stage will implement the original Kim & Vakoc (2020) **chirped-sinusoid** dual-modulator PCML waveform (~54 ps comb-line delay) directly alongside the exploratory binary *m*-sequence model to compare extinction, timing-mismatch tolerance, and comb-line sequencing before coupling the source output into the 1060-nm CR-OCT imaging pipeline.
+* **Cavity-to-Imaging Coupling:** The chirped-sinusoid vs. *m*-sequence filter study currently evaluates coherent single-pass transfer and linear round-trip cascades rather than coupling a full nonlinear multi-pass laser-cavity solver with time-dependent comb-line sequencing directly into the 1060-nm CR-OCT imaging pipeline.
 * **Tissue Physics:** The forward model uses a single-scattering first-order Born approximation and synthetic optical parameters; multiple scattering, polarization-mode dispersion, and measured biological tissue data are not yet included.
 * **Motion Breakdown & Phase Jitter:** Beyond $\sim 8\text{–}9\ \mu\text{m}$ axial tremor, inter-A-scan speckle decorrelation degrades cross-correlation tracking, and stochastic per-line phase jitter remains uncompensated.
 
