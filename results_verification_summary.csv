@@ -1,7 +1,0 @@
-test,simulated,analytical,pass
-Axial PSF FWHM (µm),3.601047025333736,3.592842903355353,True
-Point-Reflector CCSR (dB),17.982255057003087,17.982331853882876,True
-Multi-GDD Max Rel Error,0.00017463050665772549,0.0,True
-Oracle Joint Invertibility Rel Err,1.0404148484525866e-16,0.0,True
-CR-OCT Wrap-Around Rel Err,5.511191041565983e-13,0.0,True
-Dual-PM Bessel J0 Error,0.0,0.0,True
