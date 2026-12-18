@@ -204,4 +204,34 @@ A $7 \times 7$ grid sweeps axial motion tremor ($0\text{–}18\text{ µm}$, in $
 * **Idealised PCML Transfer:** Module I evaluates coherent single-pass phase-only transfer with an approximate EO low-pass filter and linear round-trip cascade; it does not model finite-finesse Fabry–Pérot etalon transfer functions, nonlinear multi-pass laser-cavity dynamics, third-order dispersion, polarisation drift, or RF amplifier distortion.
 * **Decoupled Source & Imaging Modules:** Source-side comb-line sequencing and residual side-mode leakage from Module I are not yet dynamically propagated into the Module II 1060-nm interferometric forward model—this coupling is the primary planned next research stage.
 * **Unequal Natural Code Durations:** The three PCML designs are compared at their natural code durations (`42.984 ns` vs. `13.770 ns`); equal-duration normalised comparisons remain future work.
-* **Synthetic Tissue Physics:** Module II relies on assumed optical parameters and a first-order single-scattering Born approximation without multiple scattering, polarisation-
+* **Synthetic Tissue Physics:** Module II relies on assumed optical parameters and a first-order single-scattering Born approximation without multiple scattering, polarisation-mode dispersion, or measured biological tissue data.
+* **Uncompensated Phase Jitter & Experimental Validation:** Per-line comb phase jitter is stress-tested rather than compensated, and the framework has not yet been tested against raw experimental interferograms from the 2025 1060-nm laser or open-access clinical OCT datasets.
+
+---
+
+## 7. Reproducibility
+
+Python 3.10 or newer is recommended. Random seeds are specified across simulation routines to support reproducibility.
+
+```bash
+git clone [https://github.com/mukerremsne/croct-digital-twin.git](https://github.com/mukerremsne/croct-digital-twin.git)
+cd croct-digital-twin
+python -m pip install -r requirements.txt
+jupyter notebook croct_1060nm_digital_twin.ipynb
+```
+
+Alternatively, launch the executed notebook directly via the **Open in Colab** badge at the top of this page. Running all cells top-to-bottom regenerates all checks, figures (written to `figures/`), and CSV tables (written to `results/`); pre-generated preview figures (`fig1`–`fig5`) and CSV snapshots (`results_*.csv`) are included at the repository root for direct GitHub rendering.
+
+---
+
+## 8. References
+
+1. Kim, T. S., & Vakoc, B. J. (2020). Stepped frequency comb generation based on electro-optic phase-code mode-locking for moderate-speed circular-ranging OCT. *Biomedical Optics Express*, 11(7), 3534–3542. https://doi.org/10.1364/BOE.392359
+2. Harper, D. J., & Vakoc, B. J. (2022). Relationship between axial resolution and signal-to-noise ratio in optical coherence tomography. *Optics Letters*, 47(6), 1517–1520. https://doi.org/10.1364/OL.449421
+3. Harper, D. J., Park, H.-S., Kim, T. S., Yoon, Y.-C., Joo, J., Lippok, N., & Vakoc, B. J. (2025). Phase-Code Mode-Locked Laser at 1060 nm for Circular-Ranging Optical Coherence Tomography. *European Conferences on Biomedical Optics (ECBO) 2025*, paper W5D.1. https://doi.org/10.1364/ECBO.2025.W5D.1
+4. Siddiqui, M., Nam, A. S., Tozburun, S., Lippok, N., Wieser, W., & Vakoc, B. J. (2018). High-speed optical coherence tomography by circular interferometric ranging. *Nature Photonics*, 12(2), 111–116. https://doi.org/10.1038/s41566-017-0088-x
+5. Wojtkowski, M., Srinivasan, V., Ko, T., Fujimoto, J., Kowalczyk, A., & Duker, J. (2004). Ultrahigh-resolution, high-speed, Fourier domain optical coherence tomography and methods for dispersion compensation. *Optics Express*, 12(11), 2404–2422. https://doi.org/10.1364/OPEX.12.002404
+
+---
+
+*Additional bibliographic notes are listed in [`REFERENCES.md`](REFERENCES.md). This repository documents an independent computational research prototype in computational optics and biomedical imaging for research and educational purposes; it is not a clinical diagnostic method, a validated medical device, or a reproduction of proprietary experimental hardware.*
