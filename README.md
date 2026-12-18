@@ -58,7 +58,7 @@ Physically, this measures **coherent carrier selectivity in the ideal narrowband
 | **Custom Wideband Chirp** | Symmetric $C^1$-continuous triangular sweep (`1.00 ↔ 12.07 GHz`), $A = 2.4048\text{ rad}$ | `13.770 ns` | Custom wideband alternative inspired by Kim & Vakoc (2020) |
 | **Exploratory Binary M-Sequence** | 255-chip `{0, π}` maximal-length sequence, `18.5 GHz` chip rate ($\tau_{\text{chip}} = 54\text{ ps}$) | `13.770 ns` | Exploratory correlation-based alternative |
 
-*Duration caveat:* The three designs are evaluated on the matched 80-GHz / 54-ps grid at their respective natural code durations (`42.984 ns` vs. `13.770 ns`), reported explicitly rather than artificially equalised.
+*Parameter & duration caveats:* The modulation depth $A = 2.4048\text{ rad}$ is a fixed simulation assumption applied to both sinusoidal waveform designs for controlled comparison; it is not a reported experimental parameter from Kim and Vakoc (2020). In addition, the three designs are evaluated on the matched 80-GHz / 54-ps grid at their respective natural code durations (`42.984 ns` vs. `13.770 ns`), reported explicitly rather than artificially equalised.
 
 ### 2.3 EO RF-Bandwidth Trade-Off (10 GHz Primary, 12 GHz Secondary)
 Representative single-pass coherent carrier suppression across an EO RF bandwidth sweep from `4` to `40 GHz` ([`results_pcml_waveform_comparison.csv`](results_pcml_waveform_comparison.csv)):
@@ -151,8 +151,8 @@ All internal checks are consolidated in `run_physics_verification()` inside [`cr
 | 3 | **Multi-Point GDD Broadening** (`500 / 1500 / 2500 fs²`, $8\ln 2$ law) | Max rel. err `0.0175%` | Exact Gaussian broadening law | **PASS** |
 | 4 | **Oracle Algebraic Invertibility** *(known params, zero noise — not blind)* | I/Q: `4.75e-17` <br> Joint: `1.04e-16` | `< 1e-12` | **PASS** |
 | 5 | **CR-OCT Circular Wrap-Around & 80-GHz Depth** | Wrap err: `5.51e-13` <br> $z_{\text{circ}}(\text{air})$: `1.874 mm` | `< 1e-12` <br> `1.874 mm` | **PASS** |
-| 6 | **Dual-PM Single-Tone Integrator & Ideal M-Seq** | Bessel $\Vert{}H\Vert{}$ err: `0.00e+00` <br> Ideal m-seq: `48.13 dB` | Exact $J_0(2A\sin(\pi f\Delta\tau))$ <br> $20\log_{10}(255) = 48.13\text{ dB}$ | **PASS** |
-| 7 | **Half-Line-Delay Symmetry Check** *(all 3 waveforms at $\Delta t = \pm 27\text{ ps}$, 10 GHz BW)* | Max $\vert{}S_{\text{net}}\vert{}$: `1.11e-15 dB` | Exact `0.0 dB` boundary symmetry | **PASS** |
+| 6 | **Dual-PM Single-Tone Integrator & Ideal M-Seq** | Bessel $\vert H \vert$ err: `0.00e+00` <br> Ideal m-seq: `48.13 dB` | Exact $J_0(2A\sin(\pi f\Delta\tau))$ <br> $20\log_{10}(255) = 48.13\text{ dB}$ | **PASS** |
+| 7 | **Half-Line-Delay Symmetry Check** *(all 3 waveforms at $\Delta t = \pm 27\text{ ps}$, 10 GHz BW)* | Max $\vert S_{\text{net}} \vert$: `1.11e-15 dB` | Exact `0.0 dB` boundary symmetry | **PASS** |
 
 The multi-point dispersion test confirms the exact power-spectrum Gaussian broadening factor:
 
@@ -204,34 +204,4 @@ A $7 \times 7$ grid sweeps axial motion tremor ($0\text{–}18\text{ µm}$, in $
 * **Idealised PCML Transfer:** Module I evaluates coherent single-pass phase-only transfer with an approximate EO low-pass filter and linear round-trip cascade; it does not model finite-finesse Fabry–Pérot etalon transfer functions, nonlinear multi-pass laser-cavity dynamics, third-order dispersion, polarisation drift, or RF amplifier distortion.
 * **Decoupled Source & Imaging Modules:** Source-side comb-line sequencing and residual side-mode leakage from Module I are not yet dynamically propagated into the Module II 1060-nm interferometric forward model—this coupling is the primary planned next research stage.
 * **Unequal Natural Code Durations:** The three PCML designs are compared at their natural code durations (`42.984 ns` vs. `13.770 ns`); equal-duration normalised comparisons remain future work.
-* **Synthetic Tissue Physics:** Module II relies on assumed optical parameters and a first-order single-scattering Born approximation without multiple scattering, polarisation-mode dispersion, or measured biological tissue data.
-* **Uncompensated Phase Jitter & Experimental Validation:** Per-line comb phase jitter is stress-tested rather than compensated, and the framework has not yet been tested against raw experimental interferograms from the 2025 1060-nm laser or open-access clinical OCT datasets.
-
----
-
-## 7. Reproducibility
-
-Python 3.10 or newer is recommended. Random seeds are specified across simulation routines to support reproducibility.
-
-```bash
-git clone [https://github.com/mukerremsne/croct-digital-twin.git](https://github.com/mukerremsne/croct-digital-twin.git)
-cd croct-digital-twin
-python -m pip install -r requirements.txt
-jupyter notebook croct_1060nm_digital_twin.ipynb
-```
-
-Alternatively, launch the executed notebook directly via the **Open in Colab** badge at the top of this page. Running all cells top-to-bottom regenerates all checks, figures (written to `figures/`), and CSV tables (written to `results/`); pre-generated preview figures (`fig1`–`fig5`) and CSV snapshots (`results_*.csv`) are included at the repository root for direct GitHub rendering.
-
----
-
-## 8. References
-
-1. Kim, T. S., & Vakoc, B. J. (2020). Stepped frequency comb generation based on electro-optic phase-code mode-locking for moderate-speed circular-ranging OCT. *Biomedical Optics Express*, 11(7), 3534–3542. https://doi.org/10.1364/BOE.392359
-2. Harper, D. J., & Vakoc, B. J. (2022). Relationship between axial resolution and signal-to-noise ratio in optical coherence tomography. *Optics Letters*, 47(6), 1517–1520. https://doi.org/10.1364/OL.449421
-3. Harper, D. J., Park, H.-S., Kim, T. S., Yoon, Y.-C., Joo, J., Lippok, N., & Vakoc, B. J. (2025). Phase-Code Mode-Locked Laser at 1060 nm for Circular-Ranging Optical Coherence Tomography. *European Conferences on Biomedical Optics (ECBO) 2025*, paper W5D.1. https://doi.org/10.1364/ECBO.2025.W5D.1
-4. Siddiqui, M., Nam, A. S., Tozburun, S., Lippok, N., Wieser, W., & Vakoc, B. J. (2018). High-speed optical coherence tomography by circular interferometric ranging. *Nature Photonics*, 12(2), 111–116. https://doi.org/10.1038/s41566-017-0088-x
-5. Wojtkowski, M., Srinivasan, V., Ko, T., Fujimoto, J., Kowalczyk, A., & Duker, J. (2004). Ultrahigh-resolution, high-speed, Fourier domain optical coherence tomography and methods for dispersion compensation. *Optics Express*, 12(11), 2404–2422. https://doi.org/10.1364/OPEX.12.002404
-
----
-
-*Additional bibliographic notes are listed in [`REFERENCES.md`](REFERENCES.md). This repository documents an independent computational research prototype in computational optics and biomedical imaging for research and educational purposes; it is not a clinical diagnostic method, a validated medical device, or a reproduction of proprietary experimental hardware.*
+* **Synthetic Tissue Physics:** Module II relies on assumed optical parameters and a first-order single-scattering Born approximation without multiple scattering, polarisation-
